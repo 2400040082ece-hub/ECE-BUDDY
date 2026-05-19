@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECE Buddy — Your AI Professor for ECE</title>
+  <meta name="description" content="ECE Buddy is your personal AI-powered professor for Electronics and Communication Engineering. Get instant, textbook-accurate answers to all your ECE questions." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]});"></script>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+
+  <!-- jsPDF for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Marked for Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Auth Overlay -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-icon">⚡</div>
+        <h1>ECE Buddy</h1>
+        <p>Your AI Professor for ECE</p>
+      </div>
+      <button id="google-login-btn" class="google-btn">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+        Sign in with Google
+      </button>
+      <p class="auth-note">Sign in to save your chat history and notes across sessions.</p>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="app hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">ECE Buddy</span>
+        </div>
+        <button class="new-chat-btn" id="new-chat-btn" title="New Chat">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">ECE Subjects</div>
+      <div class="subjects-list" id="subjects-list">
+        <button class="subject-btn" data-subject="Digital Electronics">
+          <span class="subject-icon">🔌</span> Digital Electronics
+        </button>
+        <button class="subject-btn" data-subject="VLSI Design">
+          <span class="subject-icon">💎</span> VLSI Design
+        </button>
+        <button class="subject-btn" data-subject="EMTL">
+          <span class="subject-icon">📡</span> EMTL
+        </button>
+        <button class="subject-btn" data-subject="Signals & Systems">
+          <span class="subject-icon">📊</span> Signals &amp; Systems
+        </button>
+        <button class="subject-btn" data-subject="Microprocessors & Controllers">
+          <span class="subject-icon">🖥️</span> Microprocessors
+        </button>
+        <button class="subject-btn" data-subject="Embedded Systems">
+          <span class="subject-icon">⚙️</span> Embedded Systems
+        </button>
+        <button class="subject-btn" data-subject="BEEE">
+          <span class="subject-icon">⚡</span> BEEE
+        </button>
+        <button class="subject-btn" data-subject="Computer Architecture">
+          <span class="subject-icon">🏗️</span> Computer Architecture
+        </button>
+        <button class="subject-btn" data-subject="Analog Electronics">
+          <span class="subject-icon">〰️</span> Analog Electronics
+        </button>
+        <button class="subject-btn" data-subject="Control Systems">
+          <span class="subject-icon">🎛️</span> Control Systems
+        </button>
+        <button class="subject-btn" data-subject="Communication Systems">
+          <span class="subject-icon">📻</span> Communication Systems
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">Chat History</div>
+      <div class="history-list" id="history-list">
+        <div class="history-empty">No previous chats yet.</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-info" id="user-info">
+          <img id="user-avatar" src="" alt="Avatar" class="user-avatar" />
+          <span id="user-name" class="user-name">User</span>
+        </div>
+        <button id="logout-btn" class="icon-btn" title="Sign Out">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <button class="hamburger" id="hamburger" title="Toggle Sidebar">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <span class="current-subject-label" id="current-subject-label">Select a Subject</span>
+        <div class="top-bar-actions">
+          <button class="icon-btn" id="clear-chat-btn" title="Clear Chat">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+          </button>
+          <button class="icon-btn" id="export-pdf-btn" title="Export as PDF">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" title="Toggle Theme">
+            <svg id="theme-icon-dark" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="theme-icon-light" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="hidden"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Welcome Screen -->
+      <div class="welcome-screen" id="welcome-screen">
+        <div class="welcome-content">
+          <div class="welcome-icon">⚡</div>
+          <h1 class="welcome-title">ECE Buddy</h1>
+          <p class="welcome-tagline">Your AI Professor for ECE</p>
+          <p class="welcome-desc">Select an ECE subject from the sidebar to start asking questions. Get textbook-accurate answers powered by Claude AI.</p>
+          <div class="welcome-cards">
+            <div class="welcome-card">
+              <span>📖</span>
+              <p>Textbook-accurate answers from Morris Mano, Sedra Smith, Hayt & more</p>
+            </div>
+            <div class="welcome-card">
+              <span>📐</span>
+              <p>Step-by-step math with proper equation rendering</p>
+            </div>
+            <div class="welcome-card">
+              <span>🎤</span>
+              <p>Voice input support — just speak your question</p>
+            </div>
+            <div class="welcome-card">
+              <span>📝</span>
+              <p>Save notes &amp; export full chat sessions as PDF</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Area -->
+      <div class="chat-area hidden" id="chat-area">
+        <div class="messages-container" id="messages-container"></div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="input-area" id="input-area">
+        <div class="input-wrapper">
+          <textarea
+            id="message-input"
+            class="message-input"
+            placeholder="Ask your ECE question..."
+            rows="1"
+          ></textarea>
+          <div class="input-actions">
+            <button class="icon-btn mic-btn" id="mic-btn" title="Voice Input">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+            </button>
+            <button class="send-btn" id="send-btn" title="Send">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="input-note">ECE Buddy may make mistakes. Always verify with your textbooks.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Notes Panel -->
+  <div class="notes-panel hidden" id="notes-panel">
+    <div class="notes-header">
+      <h2>📝 My Notes</h2>
+      <button class="icon-btn" id="close-notes-btn">✕</button>
+    </div>
+    <div class="notes-list" id="notes-list"></div>
+  </div>
+
+  <!-- Notes Toggle Button -->
+  <button class="notes-fab" id="notes-fab" title="My Notes">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    <span class="notes-count" id="notes-count">0</span>
+  </button>
+
+  <script src="app.js"></script>
+</body>
+</html>
